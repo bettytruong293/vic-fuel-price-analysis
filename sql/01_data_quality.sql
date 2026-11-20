@@ -3,6 +3,9 @@ File: 01_data_quality.sql
 Purpose: Audit the fuel price data for gaps, errors and mismatches before analysis
 Author: Betty Truong
 */
+USE vic_fuel;
+GO
+
 -- Check 1: Date coverage
 SELECT
     MIN(price_date) AS first_date,
@@ -241,7 +244,7 @@ WHERE postcode IN ('3860', '3713', '3021', '3195')   -- Maffra, Eildon, St Alban
   AND fuel_type = 'U91'
 ORDER BY postcode, avg_price;
 
--- Check 5: Remove duplicates
+-- Check 5: Duplicate rows (same station, fuel and date)
 SELECT
     station_id,
     fuel_type,
@@ -250,3 +253,27 @@ SELECT
 FROM prices
 GROUP BY station_id, fuel_type, price_date
 HAVING COUNT(*) > 1;
+-- Finding: 0 rows returned. No duplicates; each station/fuel has one row per day.
+
+-- Check 6: Orphan stations (station_id in prices but not in stations)
+SELECT
+    p.station_id,
+    MIN(p.price_date) AS first_date,
+    MAX(p.price_date) AS last_date,
+    COUNT(*) AS price_rows
+FROM prices p
+LEFT JOIN stations s
+    ON p.station_id = s.station_id
+WHERE s.station_id IS NULL
+GROUP BY p.station_id;
+
+-- Check 6b: How many price rows belong to orphan stations?
+SELECT
+    COUNT(DISTINCT p.station_id) AS orphan_stations,
+    COUNT(*)                     AS orphan_rows,
+    CAST(COUNT(*) * 100.0 / (SELECT COUNT(*) FROM prices) AS DECIMAL(5,2)) AS pct_of_all_rows
+FROM prices p
+LEFT JOIN stations s
+    ON p.station_id = s.station_id
+WHERE s.station_id IS NULL;
+-- Finding: (add result here)

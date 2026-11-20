@@ -23,7 +23,7 @@ Data range: 2026-03-17 to 2026-09-27
 | Outlier prices | Digit typos, 9999 placeholder, stale off-market prices. Final rule removes 1,517 rows (0.11%) | Exclude extreme (<50% / >200% of same-day median) and stale off-market (unchanged 30+ days AND >30% from median). LNG excluded. See details below |
 | Outlier prices | Digit typos, 9999 placeholder, stale off-market prices. Final rule removes 1,517 rows (0.11%) | Exclude extreme (<50% / >200% of same-day median) and stale off-market (unchanged 30+ days AND >30% from median). LNG excluded. See details below |
 | Duplicates | 0 duplicate station/fuel/date combinations | No action needed |
-| Orphan stations | | |
+| Orphan stations | 79 station IDs in prices not in stations: 16,277 rows (1.16%). Avg ~206 rows each vs ~800 for normal stations | Keep for price trends. They drop out of brand and regional analysis (no brand/address). Likely closed or new stations. To confirm with dates (6c) |
 | Brand mismatch | | |
 | Fuel type coverage | | |
 
@@ -76,7 +76,7 @@ Data range: 2026-03-17 to 2026-09-27
 | A5 | One daily price per station is a fair snapshot | Since 10 Mar 2026, prices are capped daily and can only fall during the day (S3) | Supported by source | Intraday discounts not captured |
 
 ## Analysis findings
--
+- 
 
 ## Questions / ideas
 - Does Melbourne's price cycle still exist under daily price caps (started 10 Mar 2026)? Whole dataset is under the cap system
