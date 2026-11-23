@@ -150,6 +150,10 @@ ORDER BY days_reported DESC;
 -- Rule: exclude prices <50% or >200% of same-day fuel median (extreme),
 -- and prices unchanged for 30+ days AND >30% from the median (stale, off-market).
 -- Only available prices; LNG excluded (246 rows, too few stations).
+
+-- Note: 4f's stale rule only caught stations with one price for the whole period (1,517 rows).
+-- Fix 2 in 02_data_cleaning.sql uses a stricter version (any 30+ day stretch): 3,888 rows.
+
 WITH with_median AS (
     SELECT
         price_date,
