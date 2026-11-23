@@ -15,17 +15,18 @@
 Data range: 2026-03-17 to 2026-09-27
 
 ## Data quality findings (01_data_quality)
+Status: all checks complete (1 to 8)
+
 | Check | Result | Decision |
 |---|---|---|
-| Date coverage | 192 of 195 days, 3 days missing (2026-06-01, 2026-06-17, 2026-08-05) | Keep but flag. No raw file for those days. Use weekly averages for trends; note on charts |
-| Rows per day | Avg 7,278 rows / ~1,737 stations per day. Lowest day: 2026-05-12 at 7,259 rows (99.7% of average) | Keep all. No partial days |
-| Missing prices | Unavailable: 39,078 rows, all with no price. Available: 1,358,481 rows, all with a price. No mismatches | No issue. Price analysis uses is_available = 1 (same rows as price IS NOT NULL) |
-| Outlier prices | Digit typos, 9999 placeholder, stale off-market prices. Final rule removes 1,517 rows (0.11%) | Exclude extreme (<50% / >200% of same-day median) and stale off-market (unchanged 30+ days AND >30% from median). LNG excluded. See details below |
-| Outlier prices | Digit typos, 9999 placeholder, stale off-market prices. Final rule removes 1,517 rows (0.11%) | Exclude extreme (<50% / >200% of same-day median) and stale off-market (unchanged 30+ days AND >30% from median). LNG excluded. See details below |
-| Duplicates | 0 duplicate station/fuel/date combinations | No action needed |
-| Orphan stations | 79 station IDs in prices not in stations: 16,277 rows (1.16%). Avg ~206 rows each vs ~800 for normal stations | Keep for price trends. They drop out of brand and regional analysis (no brand/address). Likely closed or new stations. To confirm with dates (6c) |
-| Brand mismatch | | |
-| Fuel type coverage | | |
+| 1. Date coverage | 192 of 195 days, 3 days missing (2026-06-01, 2026-06-17, 2026-08-05) | Keep but flag. No raw file for those days. Use weekly averages for trends; note on charts |
+| 2. Rows per day | Avg 7,278 rows / ~1,737 stations per day. Lowest day: 2026-05-12 at 7,259 rows (99.7% of average) | Keep all. No partial days |
+| 3. Missing prices | Unavailable: 39,078 rows, all with no price. Available: 1,358,481 rows, all with a price. No mismatches | No issue. Price analysis uses is_available = 1 (same rows as price IS NOT NULL) |
+| 4. Outlier prices | Digit typos, 9999 placeholder, stale off-market prices. Final rule removes 1,517 rows (0.11%) | Exclude extreme (<50% / >200% of same-day median) and stale off-market (unchanged 30+ days AND >30% from median). LNG excluded. See details below |
+| 5. Duplicates | 0 duplicate station/fuel/date combinations | No action needed |
+| 6. Orphan stations | 79 station IDs in prices not in stations: 16,277 rows (1.16%). Avg ~206 rows each vs ~800 for normal stations. Dates show they stopped reporting partway through the period | Keep for price trends. They drop out of brand and regional analysis (no brand/address). Likely closed stations, as the stations table only lists current ones |
+| 7. Brand mismatch | 0 stations with a brand_id missing from brands, 0 with NULL brand | No action needed |
+| 8. Fuel type coverage | 8a: 0 fuel types in prices missing from fuel_types. 8b: 11 fuels, row totals match 1,397,559. Main fuels (U91, P98, DSL, P95, PDSL) have 1,000+ stations; LPG 687, E10 457, E85 56. LNG (5 stations), CNG (2) and B20 (1) are too thin: 947 rows (0.07%) | Keep all rows in table. Exclude fuels under 50 stations (LNG, CNG, B20) from trend and brand analysis using WHERE in 03 to 08. LPG and E85 kept, but note their infrequent price changes (4i) |
 
 ### Check 4 details: Outlier prices
 - Patterns found (4d):
@@ -37,46 +38,59 @@ Data range: 2026-03-17 to 2026-09-27
 - Median made the rule more precise: U91 flagged dropped from 591 (mean, >50%) to 72 (median, <50% / >200%)
 - First stale rule (unchanged 30+ days only) removed 8,370 rows (0.62%): extreme 666, stale 7,705. Most of it was LPG (7.08% of LPG rows)
 - LPG check (4g): stale LPG rows by distance from median: 863 within 10%, 5,914 within 10 to 30%, 607 more than 30% away. Most are real stable prices
-- Price change frequency (4i): petrol 45 to 51% of days, diesel ~50%, LPG 4.9%, E85 4.4%, LNG 0%. Confirms LPG and E85 are naturally stable
+- Price change frequency (4i, LAG + CASE WHEN): % of days a station's price changed from the day before
+  - P95 50.9%, PDSL 50.6%, DSL 50.3%, E10 47.9%, P98 47.2%, U91 45.8%
+  - LPG 4.9%, E85 4.4%, LNG 0% (243 comparisons)
+  - Confirms LPG and E85 are naturally stable
+  - CNG (185 rows) and B20 (25 rows) don't appear because they have no prices at all
 - Refined stale rule: unchanged 30+ days AND more than 30% from same-day median
 - Neighbour check (4h, U91, avg over last 30 days, same postcode):
   - Maffra (3860): Shell 334.4 vs 3 local stations at 222.8 to 224.7. Clearly unmaintained
   - Braeside (3195): Astron now 215.9, cheapest locally (others 217 to 222). Earlier 300 was a short glitch
   - Eildon (3713): Jerusalem Creek 259.0 vs Simpsons 221.8. Fixed price that didn't follow the market (~170 to ~220 over the period)
-  - St Albans (3021): 9 stations tightly grouped at 217 to 220. Astron St Albans missing from last 30 days. Follow up in Check 6/8
+  - St Albans (3021): 9 stations tightly grouped at 217 to 220. Astron St Albans missing from last 30 days
   - Regional stations (Maffra ~223, Eildon ~222) only a few cents above metro (St Albans ~218), well under the 30% threshold
   - Limitation: used last 30 days only; some outliers happened earlier in the period
 - Rule works row by row: only a station's bad days are excluded, not the whole station (e.g. Astron Braeside keeps its normal days)
 - Trade-off: Jerusalem Creek excluded on days it sat >30% above the market, even if it's a real marina price. A fixed price gives no price cycle information
-- LNG excluded: 246 rows, 0 price changes, too few stations
+- LNG excluded: only 246 priced rows out of 737, 0 price changes, 5 stations. These 246 rows explain the gap between available rows (1,358,481) and the Fix 2 total (1,358,235)
 - Final impact (refined rule): 1,517 rows (0.11%) excluded. LPG 0.96% (461 extreme + 607 stale off-market), all other fuels 0.00 to 0.09%. Down from 8,370 rows (0.62%) under the first stale rule
-
 
 ## Fixes applied (02_data_cleaning)
 | Fix | Why | Status |
 |---|---|---|
-| price_cents float to DECIMAL(6,1) | Imported as float (259.8999...) | Done in SQL (laptop); script updated to cast float64 before rounding |
+| 1. price_cents float to DECIMAL(6,1) | Imported as float (259.8999...) | Done in SQL (laptop); script updated to cast float64 before rounding |
+| 2. prices_flagged table + vw_prices_clean view | Flags outliers without changing the raw prices table | Done. Rules: is_available = 1, exclude LNG, exclude extreme and stale off-market prices |
 
-### Fixes to apply (after Checks 5 to 8)
-- Build prices_clean (raw prices table stays untouched):
-  - is_available = 1 (Check 3)
-  - Exclude LNG (Check 4)
-  - Exclude extreme prices (Check 4)
-  - Exclude stale off-market prices (Check 4)
-  - Duplicates, orphans, brand mismatches (Checks 5 to 7)
-- Validate: row counts before vs after
+### Rules applied in analysis files (03 to 08), not in the view
+- Exclude fuels under 50 stations (LNG, CNG, B20) with WHERE
+- Brand and regional analysis (05, 06) only include stations that exist in the stations table (orphans drop out through the JOIN)
+- Price cycle analysis (04) uses petrol only (U91, E10, P95, P98)
+
+### No fix needed (Checks 5 to 8)
+- Duplicates: none
+- Orphan stations: kept, noted as a limitation
+- Brand mismatch: none
+- Fuel type coverage: handled in analysis files (see above)
 
 ## Assumptions
 | # | Assumption | Why it's reasonable | Evidence / status | Impact if wrong |
 |---|---|---|---|---|
-| A1 | Prices unchanged 30+ days AND >30% from same-day median are not being maintained | Retailers must report changes within 30 mins (S1, S2); petrol prices change on ~half of all days (4i) | Untested. To test: compare with neighbours (4h), spot-check in the Service Victoria app | Small: affects 1,517 rows (0.11%) |
-| A2 | LPG prices naturally change less often than petrol | ACCC: LPG and diesel don't follow price cycles (S4) | Confirmed (4i): LPG changed on 4.9% of days vs 45 to 51% for petrol | Justified refining the stale rule |
-| A3 | Statewide median is a fair benchmark for all stations | Simple, consistent comparison | Weak for regional stations, which can be genuinely pricier. To test with 4h | Some real regional prices may be flagged as off-market |
+| A1 | Prices unchanged 30+ days AND >30% from same-day median are not being maintained | Retailers must report changes within 30 mins (S1, S2); petrol prices change on ~half of all days (4i) | Partly supported: 4h showed Shell Maffra far above its neighbours. Could still spot-check in the Service Victoria app | Small: affects 1,517 rows (0.11%) |
+| A2 | LPG prices naturally change less often than petrol | ACCC: LPG and diesel don't follow price cycles (S4) | Confirmed (4i): LPG changed on 4.9% of days vs 45.8 to 50.9% for petrol | Justified refining the stale rule |
+| A3 | Statewide median is a fair benchmark for all stations | Simple, consistent comparison | Partly supported: 4h showed regional stations only a few cents above metro, well under the 30% threshold. Limited to last 30 days | Some real regional prices may be flagged as off-market |
 | A4 | Missing days (3 of 195) don't affect trends | Weekly averages smooth over single missing days | Reasonable. Gaps are under 2% of days | Minor |
 | A5 | One daily price per station is a fair snapshot | Since 10 Mar 2026, prices are capped daily and can only fall during the day (S3) | Supported by source | Intraday discounts not captured |
+| A6 | Orphan stations are closed stations | The stations table appears to list current stations only | Supported (Check 6): low row counts and dates that stop early | Small: 1.16% of rows, only affects brand and regional analysis |
+
+## Limitations (for README)
+- 3 of 195 days missing
+- 79 orphan stations (1.16% of rows) excluded from brand and regional analysis
+- LNG, CNG and B20 excluded (too few stations or no prices)
+- Outlier rule uses a statewide median, which may flag some real regional prices
 
 ## Analysis findings
-- 
+-
 
 ## Questions / ideas
 - Does Melbourne's price cycle still exist under daily price caps (started 10 Mar 2026)? Whole dataset is under the cap system
@@ -84,6 +98,7 @@ Data range: 2026-03-17 to 2026-09-27
 - Diesel changes price as often as petrol (~50% of days) but doesn't cycle. Does it show steady small changes instead?
 - ACCC: Melbourne cycle averaged ~6 weeks in 2025 (peak in 13 to 19 days, fall over 20 to 25 days). Compare with this dataset
 - Sensitivity check: run one key result with and without the stale rule
+- Astron St Albans: missing from the last 30 days (4h). Is it one of the 79 orphan stations?
 
 ## Sources
 | # | Source | What it supports |

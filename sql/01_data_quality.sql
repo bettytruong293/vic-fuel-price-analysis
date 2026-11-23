@@ -244,6 +244,37 @@ WHERE postcode IN ('3860', '3713', '3021', '3195')   -- Maffra, Eildon, St Alban
   AND fuel_type = 'U91'
 ORDER BY postcode, avg_price;
 
+-- Check 4i: Price change frequency
+WITH price_history AS (
+    SELECT
+        station_id,
+        fuel_type,
+        price_date,
+        price_cents,
+        LAG(price_cents) OVER (
+            PARTITION BY station_id, fuel_type
+            ORDER BY price_date
+        ) AS prev_price
+    FROM prices
+    WHERE price_cents IS NOT NULL
+)
+SELECT
+    fuel_type,
+    COUNT(*) AS days_compared,
+    SUM(CASE WHEN price_cents <> prev_price THEN 1 ELSE 0 END) AS days_changed,
+    ROUND(100.0 * SUM(CASE WHEN price_cents <> prev_price THEN 1 ELSE 0 END)
+        / COUNT(*),1) AS pct_changed
+FROM price_history
+WHERE prev_price IS NOT NULL
+GROUP BY fuel_type
+ORDER BY pct_changed DESC;
+
+-- Check 4i follow-up: rows with no price for CNG, B20, LNG
+SELECT fuel_type, COUNT(*) AS total_rows, COUNT(price_cents) AS rows_with_price
+FROM prices
+WHERE fuel_type IN ('CNG', 'B20', 'LNG')
+GROUP BY fuel_type;
+
 -- Check 5: Duplicate rows (same station, fuel and date)
 SELECT
     station_id,
@@ -276,4 +307,43 @@ FROM prices p
 LEFT JOIN stations s
     ON p.station_id = s.station_id
 WHERE s.station_id IS NULL;
--- Finding: (add result here)
+
+-- Check 7: Brand Mismatch
+SELECT TOP 5 *
+FROM stations;
+
+SELECT TOP 5 *
+FROM brands;
+
+SELECT s.brand_id,
+    COUNT(*) AS station_count
+FROM stations s
+LEFT JOIN brands b 
+    ON s.brand_id = b.brand_id
+WHERE b.brand_id IS NULL
+GROUP BY s.brand_id;
+
+-- Check 8: Fuel Type Coverage
+-- Check 8a: Missing fuel type
+select TOP 5 *
+FROM prices;
+
+SELECT TOP 5 *
+FROM fuel_types;
+
+SELECT p.fuel_type
+FROM prices p
+LEFT JOIN fuel_types f
+    ON p.fuel_type = f.fuel_type
+WHERE f.fuel_type IS NULL
+GROUP BY p.fuel_type;
+
+-- Check 8b: Coverage
+SELECT p.fuel_type,
+    COUNT(DISTINCT p.station_id) AS stations,
+    COUNT(*) AS price_row
+FROM prices p
+JOIN fuel_types f
+    ON p.fuel_type = f.fuel_type
+GROUP BY p.fuel_type
+ORDER BY stations DESC
