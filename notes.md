@@ -91,7 +91,8 @@ Status: all checks complete (1 to 8)
 - Outlier rule uses a statewide median, which may flag some real regional prices
 
 ## Analysis findings
--
+- 03: U91 weekly average peaked at 252.0c (week of 23 Mar) and bottomed at 161.0c (week of 22 Jun), a 91.0c (36%) drop in 13 weeks. Diesel followed the same pattern (318.3c week of 6 Apr to 183.3c week of 29 Jun). Both rose again from July
+
 
 ## Questions / ideas
 - Does Melbourne's price cycle still exist under daily price caps (started 10 Mar 2026)? Whole dataset is under the cap system
