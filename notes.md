@@ -1,8 +1,8 @@
 # Vic Fuel Price Analysis: Working Notes
 
 ## Database status
-- PC: SQL Server installed, vic_fuel created, 4 CSVs imported. To do: run 00, 02 (Fix 1)
-- Laptop: SQL Server installed, vic_fuel created, ran 00, 02 (Fix 1: price_cents to DECIMAL)
+- PC: SQL Server installed, vic_fuel created, 4 CSVs imported. To do: run 00, 02 (Fix 1 and 2), 03
+- Laptop: SQL Server installed, vic_fuel created, ran 00, 02 (Fix 1 and 2), 03
 
 ## Data load (00_setup_checks)
 | Table | Python count | SQL Server count | Match? |
@@ -73,6 +73,7 @@ Status: all checks complete (1 to 8)
 - Orphan stations: kept, noted as a limitation
 - Brand mismatch: none
 - Fuel type coverage: handled in analysis files (see above)
+- Brand names have inconsistent capitals (e.g. ASTRON, dayef, METCO). Doesn't affect results
 
 ## Assumptions
 | # | Assumption | Why it's reasonable | Evidence / status | Impact if wrong |
@@ -89,9 +90,14 @@ Status: all checks complete (1 to 8)
 - 79 orphan stations (1.16% of rows) excluded from brand and regional analysis
 - LNG, CNG and B20 excluded (too few stations or no prices)
 - Outlier rule uses a statewide median, which may flag some real regional prices
+- LAG compares with the previous available day, not always the calendar day before (gaps from missing days or excluded outliers)
 
 ## Analysis findings
 - 03: U91 weekly average peaked at 252.0c (week of 23 Mar) and bottomed at 161.0c (week of 22 Jun), a 91.0c (36%) drop in 13 weeks. Diesel followed the same pattern (318.3c week of 6 Apr to 183.3c week of 29 Jun). Both rose again from July
+- 07: Price change frequency (% of days a station's price changed from the previous day)
+  - By fuel: petrol and diesel 45.8% to 51.0%; LPG 4.9%, E85 4.4%. Within 0.1% of the raw data result (4i), so outlier removal didn't affect this
+  - By brand (U91, 10+ stations, 19 brands): 82.4% (Reddy Express) to 14.4% (Eagle Group). United 63.0%, 7-Eleven 45.3%, BP 40.0%, Shell 29.9%. Brand size doesn't explain the difference
+  - Frequency vs price (U91): brands changing price on 44%+ of days (10 brands) average 192.6c vs 199.1c for the rest (11 brands), about 6.5c cheaper. Mixed: Metro Petroleum and Eagle Group change rarely but are cheap. Range 188.4c (Apco) to 203.8c (BP Bowser Bean). Location may explain both (test in 06)
 
 
 ## Questions / ideas
@@ -101,6 +107,8 @@ Status: all checks complete (1 to 8)
 - ACCC: Melbourne cycle averaged ~6 weeks in 2025 (peak in 13 to 19 days, fall over 20 to 25 days). Compare with this dataset
 - Sensitivity check: run one key result with and without the stale rule
 - Astron St Albans: missing from the last 30 days (4h). Is it one of the 79 orphan stations?
+- Why do Reddy Express and United change price so much more often? Central/automated pricing vs site-level pricing? Not answerable from this data
+- Is the frequency vs price link driven by location (metro competition vs regional)? Test in 06 by comparing brands within the same area
 
 ## Sources
 | # | Source | What it supports |
