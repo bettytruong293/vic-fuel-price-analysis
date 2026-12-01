@@ -84,6 +84,7 @@ Status: all checks complete (1 to 8)
 | A4 | Missing days (3 of 195) don't affect trends | Weekly averages smooth over single missing days | Reasonable. Gaps are under 2% of days | Minor |
 | A5 | One daily price per station is a fair snapshot | Since 10 Mar 2026, prices are capped daily and can only fall during the day (S3) | Supported by source | Intraday discounts not captured |
 | A6 | Orphan stations are closed stations | The stations table appears to list current stations only | Supported (Check 6): low row counts and dates that stop early | Small: 1.16% of rows, only affects brand and regional analysis |
+| A7 | Stations less than 44 km from the CBD are metro | Simple, one rule, uses coordinates (0 missing) | Checked 35 to 60 km band: suburbs up to ~44 km; 44 to 50 km mixes outer suburbs and country towns. Wallan (44.0 km) is first country town outside the line | Some outer suburbs (Mornington, Officer, Clyde) count as regional; edge towns (Emerald, Seville, 43.9 km) count as metro; straight-line distance ignores the bay (Portarlington) |
 
 ## Limitations (for README)
 - 3 of 195 days missing
@@ -98,6 +99,9 @@ Status: all checks complete (1 to 8)
   - By fuel: petrol and diesel 45.8% to 51.0%; LPG 4.9%, E85 4.4%. Within 0.1% of the raw data result (4i), so outlier removal didn't affect this
   - By brand (U91, 10+ stations, 19 brands): 82.4% (Reddy Express) to 14.4% (Eagle Group). United 63.0%, 7-Eleven 45.3%, BP 40.0%, Shell 29.9%. Brand size doesn't explain the difference
   - Frequency vs price (U91): brands changing price on 44%+ of days (10 brands) average 192.6c vs 199.1c for the rest (11 brands), about 6.5c cheaper. Mixed: Metro Petroleum and Eagle Group change rarely but are cheap. Range 188.4c (Apco) to 203.8c (BP Bowser Bean). Location may explain both (test in 06)
+  - 06: Metro vs regional (metro = less than 44 km from CBD, see A7)
+  - Regional is more expensive for every fuel, but the gap is small: 0.8c (E10) to 6.2c (LPG). U91 195.2c vs 200.0c (+4.8c, about $2.40 per 50 L tank). DSL +4.0c
+  - Diesel has more regional stations (654) than metro (413); E10 the opposite (262 vs 158). E85 regional is thin (19 stations)
 
 
 ## Questions / ideas
@@ -109,6 +113,8 @@ Status: all checks complete (1 to 8)
 - Astron St Albans: missing from the last 30 days (4h). Is it one of the 79 orphan stations?
 - Why do Reddy Express and United change price so much more often? Central/automated pricing vs site-level pricing? Not answerable from this data
 - Is the frequency vs price link driven by location (metro competition vs regional)? Test in 06 by comparing brands within the same area
+- 06 sensitivity check: rerun metro vs regional at 50 km. Does the gap change?
+- Statewide regional average may hide variation between towns. Which regional areas are dearest?
 
 ## Sources
 | # | Source | What it supports |
