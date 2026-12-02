@@ -19,7 +19,7 @@ Status: all checks complete (1 to 8)
 
 | Check | Result | Decision |
 |---|---|---|
-| 1. Date coverage | 192 of 195 days, 3 days missing (2026-06-01, 2026-06-17, 2026-08-05) | Keep but flag. No raw file for those days. Use weekly averages for trends; note on charts |
+| 1. Date coverage | 192 of 195 days, 3 days missing (2026-06-02, 2026-06-18, 2026-08-06) | Keep but flag. No raw file for those days. Use weekly averages for trends; note on charts |
 | 2. Rows per day | Avg 7,278 rows / ~1,737 stations per day. Lowest day: 2026-05-12 at 7,259 rows (99.7% of average) | Keep all. No partial days |
 | 3. Missing prices | Unavailable: 39,078 rows, all with no price. Available: 1,358,481 rows, all with a price. No mismatches | No issue. Price analysis uses is_available = 1 (same rows as price IS NOT NULL) |
 | 4. Outlier prices | Digit typos, 9999 placeholder, stale off-market prices. Final rule removes 3,888 rows (0.29%): 666 extreme, 3,222 stale off-market | Exclude extreme (<50% / >200% of same-day median) and stale off-market (unchanged 30+ days AND >30% from median). LNG excluded. See details below |
@@ -95,14 +95,15 @@ Status: all checks complete (1 to 8)
 
 ## Analysis findings
 - 03: U91 weekly average peaked at 252.0c (week of 23 Mar) and bottomed at 161.0c (week of 22 Jun), a 91.0c (36%) drop in 13 weeks. Diesel followed the same pattern (318.3c week of 6 Apr to 183.3c week of 29 Jun). Both rose again from July
-- 07: Price change frequency (% of days a station's price changed from the previous day)
-  - By fuel: petrol and diesel 45.8% to 51.0%; LPG 4.9%, E85 4.4%. Within 0.1% of the raw data result (4i), so outlier removal didn't affect this
-  - By brand (U91, 10+ stations, 19 brands): 82.4% (Reddy Express) to 14.4% (Eagle Group). United 63.0%, 7-Eleven 45.3%, BP 40.0%, Shell 29.9%. Brand size doesn't explain the difference
-  - Frequency vs price (U91): brands changing price on 44%+ of days (10 brands) average 192.6c vs 199.1c for the rest (11 brands), about 6.5c cheaper. Mixed: Metro Petroleum and Eagle Group change rarely but are cheap. Range 188.4c (Apco) to 203.8c (BP Bowser Bean). Location may explain both (test in 06)
-  - 06: Metro vs regional (metro = less than 44 km from CBD, see A7)
+- 04: Metro U91 daily average fell from 259.0c (31 Mar) to 152.4c (1 Jul), a 106.6c (41%) drop, then rose to ~234c (late Sep). Trend dominates. No regular 6-week cycle visible (ACCC 2025: ~6 weeks). Largest one-day move: -21.6c on 2 Apr. A few irregular restoration-like jumps (mid-May, early Jul, Aug, Sep), to confirm in Task 3
+- 06: Metro vs regional (metro = less than 44 km from CBD, see A7)
   - Regional is more expensive for every fuel, but the gap is small: 0.8c (E10) to 6.2c (LPG). U91 195.2c vs 200.0c (+4.8c, about $2.40 per 50 L tank). DSL +4.0c
   - Diesel has more regional stations (654) than metro (413); E10 the opposite (262 vs 158). E85 regional is thin (19 stations)
   - Sensitivity check (50 km instead of 44 km): every fuel's gap changed by less than 1c (U91 4.8c to 5.1c). Result doesn't depend on the cut-off
+- 07: Price change frequency (% of days a station's price changed from the previous day)
+  - By fuel: petrol and diesel 45.8% to 51.0%; LPG 4.9%, E85 4.4%. Within 0.1% of the raw data result (4i), so outlier removal didn't affect this
+  - By brand (U91, 10+ stations, 21 brands): 82.4% (Reddy Express) to 14.4% (Eagle Group). United 63.0%, 7-Eleven 45.3%, BP 40.0%, Shell 29.9%. Brand size doesn't explain the difference
+  - Frequency vs price (U91): brands changing price on 44%+ of days (10 brands) average 192.6c vs 199.1c for the rest (11 brands), about 6.5c cheaper. Mixed: Metro Petroleum and Eagle Group change rarely but are cheap. Range 188.4c (Apco) to 203.8c (BP Bowser Bean). Location may explain both (to test: rerun for metro stations only)
 
 ## Questions / ideas
 - Does Melbourne's price cycle still exist under daily price caps (started 10 Mar 2026)? Whole dataset is under the cap system

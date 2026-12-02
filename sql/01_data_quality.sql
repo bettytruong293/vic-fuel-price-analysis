@@ -32,6 +32,8 @@ SELECT
 FROM date_gaps
 WHERE DATEDIFF(DAY, price_date, next_date) > 1;
 
+-- Result: missing days are 2026-06-02, 2026-06-18, 2026-08-06
+
 -- Check 2: Rows per day
 WITH daily AS (
     SELECT
