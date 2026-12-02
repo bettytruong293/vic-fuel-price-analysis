@@ -91,17 +91,29 @@ GROUP BY region;
 -- Task 5: The business question
 -- Is fuel cheaper in metro Melbourne or in regional Victoria, and by how much?
 
-select p.fuel_type,
+SELECT p.fuel_type,
     r.region,
     CAST(AVG(p.price_cents) AS DECIMAL(6,1)) AS avg_price,
     COUNT(DISTINCT p.station_id) AS stations
-from vw_station_region r
+FROM vw_station_region r
 INNER JOIN vw_prices_clean p ON r.station_id = p.station_id
 GROUP BY p.fuel_type, r.region
 ORDER BY p.fuel_type, r.region;
 
-select top 10 *
-from vw_prices_clean;
-
 -- Result: regional is more expensive for every fuel, but only by 0.8c (E10) to 6.2c (LPG). U91: 195.2c metro vs 200.0c regional (+4.8c).
 -- E85 has only 19 regional stations, so treat with caution
+
+-- Task 6: Sensitivity check at 50 km
+-- Business question: If the line is 50 km instead of 44 km, does the metro vs regional gap change?
+
+SELECT p.fuel_type,
+    CASE WHEN r.km_from_cbd < 50 THEN 'Metro' ELSE 'Regional' END AS region_50km,
+    CAST(AVG(p.price_cents) AS DECIMAL(6,1)) AS avg_price,
+    COUNT(DISTINCT p.station_id) AS stations
+FROM vw_station_region r
+INNER JOIN vw_prices_clean p ON r.station_id = p.station_id
+GROUP BY p.fuel_type, CASE WHEN r.km_from_cbd < 50 THEN 'Metro' ELSE 'Regional' END
+ORDER BY p.fuel_type, region_50km;
+
+-- Result: at 50 km every fuel's gap moves by less than 1c (U91 4.8c to 5.1c, LPG 6.2c to 7.0c).
+-- Finding doesn't depend on the cut-off. Keeping 44 km as the main rule (slightly more cautious)

@@ -102,7 +102,7 @@ Status: all checks complete (1 to 8)
   - 06: Metro vs regional (metro = less than 44 km from CBD, see A7)
   - Regional is more expensive for every fuel, but the gap is small: 0.8c (E10) to 6.2c (LPG). U91 195.2c vs 200.0c (+4.8c, about $2.40 per 50 L tank). DSL +4.0c
   - Diesel has more regional stations (654) than metro (413); E10 the opposite (262 vs 158). E85 regional is thin (19 stations)
-
+  - Sensitivity check (50 km instead of 44 km): every fuel's gap changed by less than 1c (U91 4.8c to 5.1c). Result doesn't depend on the cut-off
 
 ## Questions / ideas
 - Does Melbourne's price cycle still exist under daily price caps (started 10 Mar 2026)? Whole dataset is under the cap system
