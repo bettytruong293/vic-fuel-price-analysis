@@ -96,3 +96,101 @@ WHERE day_difference > 1
 ORDER BY price_date;
 
 -- Result: missing days are 2 Jun, 18 Jun, 6 Aug. Matches 01 Check 1b
+
+-- Task 4: Find the peaks and troughs
+-- Business question: On which days did the metro U91 average hit a high point (peak) or a low point (trough)?
+WITH daily AS (
+    SELECT p.price_date,
+        CAST(AVG(p.price_cents) AS DECIMAL(6,1)) AS avg_price,
+        COUNT(DISTINCT p.station_id) AS stations
+    FROM vw_prices_clean p
+    INNER JOIN vw_station_region r ON p.station_id = r.station_id
+    WHERE p.fuel_type = 'U91' AND r.region = 'Metro'
+    GROUP BY p.price_date
+),
+neighbors AS (
+SELECT price_date,
+    avg_price,
+    LAG(avg_price) OVER (ORDER BY price_date) AS prev_price,
+    LEAD(avg_price) OVER (ORDER BY price_date) AS tomorrow_price
+FROM daily),
+labelled  AS(
+SELECT price_date,
+    avg_price,
+    prev_price,
+    tomorrow_price,
+    CASE WHEN avg_price > prev_price AND avg_price > tomorrow_price THEN 'Peak'
+    WHEN avg_price < prev_price AND avg_price < tomorrow_price THEN 'Trough' ELSE NULL END AS turning_point
+FROM neighbors
+)
+SELECT *
+FROM labelled
+WHERE turning_point IS NOT NULL
+ORDER BY price_date;
+
+-- Result: 35 turning points (one every ~5.5 days). A clean 6-week cycle would give ~8, so most are
+-- tiny wiggles (<1c, e.g. 6 to 10 Jul). Real ones match the chart: peak 31 Mar (259.0c),
+-- mid-May jump (178.0c to 187.2c), low 1 Jul (152.4c), peak 7 Aug (209.3c)
+
+-- Task 5: Find the real price jumps (restorations)
+
+WITH daily AS (
+    SELECT p.price_date, 
+	CAST(AVG(p.price_cents) AS DECIMAL(6,1)) AS avg_price,
+	COUNT(DISTINCT p.station_id) AS stations
+FROM vw_prices_clean p
+INNER JOIN vw_station_region r ON p.station_id = r.station_id
+WHERE p.fuel_type = 'U91' AND r.region = 'Metro'
+GROUP BY p.price_date
+),
+daily_change AS(
+SELECT
+    price_date,
+    avg_price,
+    LAG(avg_price) OVER (ORDER BY price_date) AS yesterday_price,
+    avg_price - LAG(avg_price) OVER (ORDER BY price_date) AS daily_change
+FROM daily),
+rises AS (
+SELECT 
+    price_date,
+    avg_price,
+    yesterday_price,
+    daily_change,
+    CASE WHEN daily_change > 2 THEN 1 ELSE 0 END AS is_rise
+FROM daily_change
+),
+starts AS (
+SELECT price_date,
+    daily_change,
+    is_rise, 
+    LAG(is_rise) OVER (ORDER BY price_date) AS prev_is_rise,
+    CASE WHEN is_rise = 1 AND LAG(is_rise) OVER (ORDER BY price_date) = 0 THEN 1 ELSE 0 END AS is_start
+FROM rises),
+numbered AS(
+SELECT price_date,
+    daily_change,
+    is_rise, 
+    prev_is_rise,
+    SUM(is_start) OVER (ORDER BY price_date) AS restoration_id
+FROM starts
+),
+restorations AS (
+SELECT MIN(price_date) AS start_date,
+    MAX(price_date) AS end_date,
+    COUNT(*) AS rise_days,
+    SUM(daily_change) AS total_rise
+FROM numbered
+WHERE is_rise = 1
+GROUP BY restoration_id)
+SELECT start_date,
+    LAG(start_date) OVER (ORDER BY start_date) AS prev_start,
+    DATEDIFF(DAY, LAG(start_date) OVER (ORDER BY start_date), start_date) AS days_since_last
+FROM restorations
+WHERE total_rise >= 8 -- remove this line to see all 14 restorations
+;
+
+-- Result (big only, total_rise >= 8): 5 restorations. Gaps 58, 46, 33, 43 days, average 45 days (~6.4 weeks),
+-- close to ACCC 2025 (~6 weeks) but irregular. Biggest: +18.7c over 16 to 20 Sep
+-- Without the filter (all 14 restorations): gaps of 46 to 49 days while prices fell (Apr to Jun);
+-- weekly from 20 Aug to 16 Sep (7, 7, 7, 6 days) while prices rose
+

@@ -95,7 +95,11 @@ Status: all checks complete (1 to 8)
 
 ## Analysis findings
 - 03: U91 weekly average peaked at 252.0c (week of 23 Mar) and bottomed at 161.0c (week of 22 Jun), a 91.0c (36%) drop in 13 weeks. Diesel followed the same pattern (318.3c week of 6 Apr to 183.3c week of 29 Jun). Both rose again from July
-- 04: Metro U91 daily average fell from 259.0c (31 Mar) to 152.4c (1 Jul), a 106.6c (41%) drop, then rose to ~234c (late Sep). Trend dominates. No regular 6-week cycle visible (ACCC 2025: ~6 weeks). Largest one-day move: -21.6c on 2 Apr. A few irregular restoration-like jumps (mid-May, early Jul, Aug, Sep), to confirm in Task 3
+- 04: Price cycles (metro U91, daily average)
+  - Fell from 259.0c (31 Mar) to 152.4c (1 Jul), a 106.6c (41%) drop, then rose to ~234c (late Sep). The trend is much bigger than any cycle. Largest one-day move: -21.6c on 2 Apr
+  - 35 turning points (peak or trough), mostly tiny wiggles, so a simple peak/trough rule isn't enough
+  - 14 restorations (rise >2c/day, grouped). None during the long fall; weekly from 20 Aug to 16 Sep
+  - 5 big restorations (8c+): gaps of 58, 46, 33, 43 days, average 45 days (~6.4 weeks). Close to ACCC 2025 (~6 weeks) but irregular. Biggest +18.7c (16 to 20 Sep)
 - 06: Metro vs regional (metro = less than 44 km from CBD, see A7)
   - Regional is more expensive for every fuel, but the gap is small: 0.8c (E10) to 6.2c (LPG). U91 195.2c vs 200.0c (+4.8c, about $2.40 per 50 L tank). DSL +4.0c
   - Diesel has more regional stations (654) than metro (413); E10 the opposite (262 vs 158). E85 regional is thin (19 stations)
