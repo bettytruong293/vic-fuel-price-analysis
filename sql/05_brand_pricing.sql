@@ -94,3 +94,22 @@ SELECT
     CAST(AVG(avg_price) AS DECIMAL(4,1)) AS avg_price
 FROM brand_stats
 GROUP BY CASE WHEN pct_changed >= 44 THEN 'Frequent' ELSE 'Less frequent' END;
+
+-- Result (metro only, 13 brands): Frequent (44%+, 8 brands) 194.1c vs Less frequent (5 brands) 194.8c, a 0.7c gap
+-- (6.5c statewide in 07). The 07 link was mostly location. Cheapest brand (Metro Petroleum, -8.1c) changes least (36.3%);
+-- Reddy Express changes most (81.6%) but sits at market (-0.5c)
+
+-- Task 4 : Which brands sell E10?
+SELECT b.brand_name,
+	COUNT(DISTINCT s.station_id) AS stations,
+	CAST(AVG(p.price_cents) AS DECIMAL(6,1)) AS avg_price
+FROM vw_prices_clean p
+JOIN vw_station_region r ON p.station_id = r.station_id
+JOIN stations s ON s.station_id = r.station_id
+JOIN brands b ON b.brand_id = s.brand_id
+WHERE fuel_type = 'E10' AND r.region = 'Metro'
+GROUP BY b.brand_name
+ORDER BY stations DESC;
+
+-- Result: metro E10 is mostly 7-Eleven (88 stations) and United (67), ~60% of E10 stations. Reddy Express, BP (1) and EG Ampol
+-- barely sell E10. Likely explains E10's different restoration pattern in 04. Ampol E10 233.6c (5 stations) looks odd, to check
