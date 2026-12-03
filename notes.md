@@ -85,6 +85,7 @@ Status: all checks complete (1 to 8)
 | A5 | One daily price per station is a fair snapshot | Since 10 Mar 2026, prices are capped daily and can only fall during the day (S3) | Supported by source | Intraday discounts not captured |
 | A6 | Orphan stations are closed stations | The stations table appears to list current stations only | Supported (Check 6): low row counts and dates that stop early | Small: 1.16% of rows, only affects brand and regional analysis |
 | A7 | Stations less than 44 km from the CBD are metro | Simple, one rule, uses coordinates (0 missing) | Checked 35 to 60 km band: suburbs up to ~44 km; 44 to 50 km mixes outer suburbs and country towns. Wallan (44.0 km) is first country town outside the line | Some outer suburbs (Mornington, Officer, Clyde) count as regional; edge towns (Emerald, Seville, 43.9 km) count as metro; straight-line distance ignores the bay (Portarlington) |
+| A8 | Stations unavailable on 50%+ of days have stopped selling that fuel (not stock-outs) | Being out more than half the time isn't normal stock running out | Task 1b: these stations cause 49% to 78% of unavailable rows | Real stock-out rate could be slightly under- or overstated |
 
 ## Limitations (for README)
 - 3 of 195 days missing
@@ -114,6 +115,13 @@ Status: all checks complete (1 to 8)
   - By fuel: petrol and diesel 45.8% to 51.0%; LPG 4.9%, E85 4.4%. Within 0.1% of the raw data result (4i), so outlier removal didn't affect this
   - By brand (U91, 10+ stations, 21 brands): 82.4% (Reddy Express) to 14.4% (Eagle Group). United 63.0%, 7-Eleven 45.3%, BP 40.0%, Shell 29.9%. Brand size doesn't explain the difference
   - Frequency vs price (U91): brands changing price on 44%+ of days (10 brands) average 192.6c vs 199.1c for the rest (11 brands), about 6.5c cheaper. Mixed: Metro Petroleum and Eagle Group change rarely but are cheap. Range 188.4c (Apco) to 203.8c (BP Bowser Bean). Location may explain both. Tested in 05: gap drops to 0.7c in metro, so mostly location
+- 08: Fuel availability (raw prices table, is_available = 0)
+  - Unavailable % of station-days: LPG 8.45%, E10 4.07%, others 1.36% (U91) to 2.60%. Total 38,377 rows + 701 LNG/CNG/B20 = 39,078 (matches Check 3)
+  - Concentrated: a few dozen stations per fuel are unavailable 50%+ of days and cause 49% (U91) to 78% (P95) of unavailable rows. Likely stations that stopped selling a fuel but still list it
+  - Real stock-out rate (excluding those stations): LPG 2.14%, DSL 1.08%, E10 1.04%, U91 0.70%, P95 0.57%. Stock-outs are rare
+  - Metro vs regional: regional stations run out 1.1x to 1.9x more often for every main fuel (U91 0.47% vs 0.88%). Regional LPG highest at 2.50%
+  - By brand (metro U91, 10+ stations): 0.02% (EG Ampol) to 2.13% (Caltex, 10 stations). No discount vs major pattern. Small counts; may reflect reporting habits as much as supply
+  - Shortage was already underway when the data starts (17 Mar) and eased through April; diesel price peaked ~2 weeks after the worst days
 
 ## Questions / ideas
 - Does Melbourne's price cycle still exist under daily price caps (started 10 Mar 2026)? Whole dataset is under the cap system
