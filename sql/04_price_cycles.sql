@@ -194,3 +194,66 @@ WHERE total_rise >= 8 -- remove this line to see all 14 restorations
 -- Without the filter (all 14 restorations): gaps of 46 to 49 days while prices fell (Apr to Jun);
 -- weekly from 20 Aug to 16 Sep (7, 7, 7, 6 days) while prices rose
 
+-- Task 6: Do the other petrol fuels jump on the same days?
+
+WITH daily AS (
+    SELECT p.price_date, 
+	CAST(AVG(p.price_cents) AS DECIMAL(6,1)) AS avg_price,
+	COUNT(DISTINCT p.station_id) AS stations
+FROM vw_prices_clean p
+INNER JOIN vw_station_region r ON p.station_id = r.station_id
+WHERE p.fuel_type = 'P98' AND r.region = 'Metro'
+GROUP BY p.price_date
+),
+daily_change AS(
+SELECT
+    price_date,
+    avg_price,
+    LAG(avg_price) OVER (ORDER BY price_date) AS yesterday_price,
+    avg_price - LAG(avg_price) OVER (ORDER BY price_date) AS daily_change
+FROM daily),
+rises AS (
+SELECT 
+    price_date,
+    avg_price,
+    yesterday_price,
+    daily_change,
+    CASE WHEN daily_change > 2 THEN 1 ELSE 0 END AS is_rise
+FROM daily_change
+),
+starts AS (
+SELECT price_date,
+    daily_change,
+    is_rise, 
+    LAG(is_rise) OVER (ORDER BY price_date) AS prev_is_rise,
+    CASE WHEN is_rise = 1 AND LAG(is_rise) OVER (ORDER BY price_date) = 0 THEN 1 ELSE 0 END AS is_start
+FROM rises),
+numbered AS(
+SELECT price_date,
+    daily_change,
+    is_rise, 
+    prev_is_rise,
+    SUM(is_start) OVER (ORDER BY price_date) AS restoration_id
+FROM starts
+),
+restorations AS (
+SELECT MIN(price_date) AS start_date,
+    MAX(price_date) AS end_date,
+    COUNT(*) AS rise_days,
+    SUM(daily_change) AS total_rise
+FROM numbered
+WHERE is_rise = 1
+GROUP BY restoration_id)
+SELECT start_date,
+    LAG(start_date) OVER (ORDER BY start_date) AS prev_start,
+    DATEDIFF(DAY, LAG(start_date) OVER (ORDER BY start_date), start_date) AS days_since_last,
+    total_rise
+FROM restorations
+WHERE total_rise >= 8;
+
+-- Task 6: Big restorations (8c+) for other petrol fuels. Change fuel_type in the daily CTE to rerun
+-- Result:
+--   U91, P95, P98: identical start dates (20 Mar, 17 May, 2 Jul, 4 Aug, 16 Sep; gaps 58, 46, 33, 43 days).
+--     Similar sizes (within ~0.5c), except 16 Sep: U91 +18.7c vs P95 +11.7c, P98 +11.3c
+--   E10: 4 Aug, 27 Aug, 3 Sep, 10 Sep, 17 Sep (weekly from late Aug). Fewer stations (262 metro), may reflect a few brands
+

@@ -100,6 +100,12 @@ Status: all checks complete (1 to 8)
   - 35 turning points (peak or trough), mostly tiny wiggles, so a simple peak/trough rule isn't enough
   - 14 restorations (rise >2c/day, grouped). None during the long fall; weekly from 20 Aug to 16 Sep
   - 5 big restorations (8c+): gaps of 58, 46, 33, 43 days, average 45 days (~6.4 weeks). Close to ACCC 2025 (~6 weeks) but irregular. Biggest +18.7c (16 to 20 Sep)
+  - Other petrol fuels: U91, P95 and P98 restore on the same days with similar sizes (except Sep: U91 +18.7c vs ~11.5c). Stations move all petrol prices together. E10 differs: big jumps weekly from late Aug, possibly driven by a few brands (check in 05)
+- 05: Brand pricing (metro U91)
+  - 13 brands with 10+ metro stations. Average from 186.7c (Metro Petroleum) to 197.8c (EG Ampol), an 11.0c gap, more than double the metro vs regional gap (4.8c)
+  - Vs same-day market average: -8.1c (Metro Petroleum) to +2.9c (Caltex). Discount chains below market (Metro Petroleum, U-Go, Liberty, United); majors +0.9c to +2.9c. About $5.50 per 50 L tank between cheapest and most expensive
+  - 07 follow-up: in metro, brands that change price often average 194.1c vs 194.8c for the rest (0.7c gap, vs 6.5c statewide). The 07 link was mostly location
+  - E10 (metro): mostly 7-Eleven (88 stations) and United (67), ~60% of E10 stations. Reddy Express, BP and EG Ampol barely sell it. Likely why E10 restored differently from U91 in 04
 - 06: Metro vs regional (metro = less than 44 km from CBD, see A7)
   - Regional is more expensive for every fuel, but the gap is small: 0.8c (E10) to 6.2c (LPG). U91 195.2c vs 200.0c (+4.8c, about $2.40 per 50 L tank). DSL +4.0c
   - Diesel has more regional stations (654) than metro (413); E10 the opposite (262 vs 158). E85 regional is thin (19 stations)
@@ -107,7 +113,7 @@ Status: all checks complete (1 to 8)
 - 07: Price change frequency (% of days a station's price changed from the previous day)
   - By fuel: petrol and diesel 45.8% to 51.0%; LPG 4.9%, E85 4.4%. Within 0.1% of the raw data result (4i), so outlier removal didn't affect this
   - By brand (U91, 10+ stations, 21 brands): 82.4% (Reddy Express) to 14.4% (Eagle Group). United 63.0%, 7-Eleven 45.3%, BP 40.0%, Shell 29.9%. Brand size doesn't explain the difference
-  - Frequency vs price (U91): brands changing price on 44%+ of days (10 brands) average 192.6c vs 199.1c for the rest (11 brands), about 6.5c cheaper. Mixed: Metro Petroleum and Eagle Group change rarely but are cheap. Range 188.4c (Apco) to 203.8c (BP Bowser Bean). Location may explain both (to test: rerun for metro stations only)
+  - Frequency vs price (U91): brands changing price on 44%+ of days (10 brands) average 192.6c vs 199.1c for the rest (11 brands), about 6.5c cheaper. Mixed: Metro Petroleum and Eagle Group change rarely but are cheap. Range 188.4c (Apco) to 203.8c (BP Bowser Bean). Location may explain both. Tested in 05: gap drops to 0.7c in metro, so mostly location
 
 ## Questions / ideas
 - Does Melbourne's price cycle still exist under daily price caps (started 10 Mar 2026)? Whole dataset is under the cap system
