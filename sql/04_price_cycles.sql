@@ -257,3 +257,74 @@ WHERE total_rise >= 8;
 --     Similar sizes (within ~0.5c), except 16 Sep: U91 +18.7c vs P95 +11.7c, P98 +11.3c
 --   E10: 4 Aug, 27 Aug, 3 Sep, 10 Sep, 17 Sep (weekly from late Aug). Fewer stations (262 metro), may reflect a few brands
 
+-- Task 7: 
+GO
+CREATE OR ALTER VIEW vw_restorations AS
+WITH daily AS (
+    SELECT p.price_date, 
+    p.fuel_type,
+	CAST(AVG(p.price_cents) AS DECIMAL(6,1)) AS avg_price
+FROM vw_prices_clean p
+INNER JOIN vw_station_region r ON p.station_id = r.station_id
+WHERE p.fuel_type IN ('U91', 'P95', 'P98', 'E10') AND r.region = 'Metro'
+GROUP BY p.price_date, p.fuel_type
+),
+changes AS (
+SELECT price_date,
+    fuel_type,
+    avg_price - LAG(avg_price) OVER (PARTITION BY fuel_type ORDER BY price_date) AS daily_change
+FROM daily),
+rises AS (
+SELECT 
+    price_date,
+    fuel_type,
+    daily_change,
+    CASE WHEN daily_change > 2 THEN 1 ELSE 0 END AS is_rise
+FROM changes
+),
+starts AS (
+SELECT price_date,
+    fuel_type,
+    daily_change,
+    is_rise, 
+    LAG(is_rise) OVER (ORDER BY price_date) AS prev_is_rise,
+    CASE WHEN is_rise = 1 AND LAG(is_rise) OVER (PARTITION BY fuel_type ORDER BY price_date) = 0 THEN 1 ELSE 0 END AS is_start
+FROM rises),
+numbered AS(
+SELECT price_date,
+    fuel_type,
+    daily_change,
+    is_rise, 
+    prev_is_rise,
+    SUM(is_start) OVER (PARTITION BY fuel_type ORDER BY price_date) AS restoration_id
+FROM starts
+),
+restorations AS (
+SELECT fuel_type,
+    MIN(price_date) AS start_date,
+    MAX(price_date) AS end_date,
+    COUNT(*) AS rise_days,
+    SUM(daily_change) AS total_rise
+FROM numbered
+WHERE is_rise = 1
+GROUP BY fuel_type, restoration_id),
+big AS (
+SELECT fuel_type, start_date,
+    DATEDIFF(DAY,
+    LAG(start_date) OVER (PARTITION BY fuel_type ORDER BY start_date),
+    start_date) AS days_since_prev_big
+FROM restorations
+WHERE total_rise >= 8)
+SELECT r.fuel_type, r.start_date, r.end_date, r.rise_days, r.total_rise,
+    CASE WHEN r.total_rise >= 8 THEN 1 ELSE 0 END AS is_big,
+    b.days_since_prev_big
+FROM restorations r
+LEFT JOIN big b ON r.fuel_type = b.fuel_type AND r.start_date = b.start_date
+;
+GO
+
+SELECT * FROM vw_restorations
+WHERE fuel_type = 'U91' AND is_big = 1
+ORDER BY start_date;
+
+-- Result: 59 restorations across U91, E10, P95, P98 (metro). U91 matches Task 5 (14 restorations; big gaps 58, 46, 33, 43)
