@@ -55,7 +55,7 @@ Status: all checks complete (1 to 8)
 - Trade-off: Jerusalem Creek excluded on days it sat >30% above the market, even if it's a real marina price. A fixed price gives no price cycle information
 - LNG excluded: only 246 priced rows out of 737, 0 price changes, 5 stations. These 246 rows explain the gap between available rows (1,358,481) and the Fix 2 total (1,358,235)
 - Final impact (4f, first version): 1,517 rows (0.11%) excluded. LPG 0.96% (461 extreme + 607 stale off-market), all other fuels 0.00 to 0.09%. Down from 8,370 rows (0.62%) under the first stale rule. Stale only caught stations with one price for the whole period (MIN = MAX)
-- Final impact (Fix 2, final version): 3,888 rows (0.29%) excluded: 666 extreme + 3,222 stale off-market. Stale now catches any stretch of 30+ days at the same price (gaps and islands: LAG + running SUM + DATEDIFF), so prices that froze partway through the period are also caught. Breakdown by fuel: to update after running Fix 2 breakdown query
+- Final impact (Fix 2, final version): 3,888 rows (0.29%) excluded: 666 extreme + 3,222 stale off-market. Stale now catches any stretch of 30+ days at the same price (gaps and islands: LAG + running SUM + DATEDIFF), so prices that froze partway through the period are also caught. Breakdown by fuel: LPG 1,997 (1.80%): 1,536 stale + 461 extreme (69% of all extreme rows). All other fuels 0.20% or less (U91 580, P98 384, DSL 381). Stale is 83% of flagged rows overall. E85 none
 
 ## Fixes applied (02_data_cleaning)
 | Fix | Why | Status |

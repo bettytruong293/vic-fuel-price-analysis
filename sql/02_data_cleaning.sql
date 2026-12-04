@@ -78,3 +78,25 @@ FROM prices_flagged
 WHERE outlier_flag IS NOT NULL
 GROUP BY fuel_type, outlier_flag
 ORDER BY fuel_type, outlier_flag;
+
+SELECT TOP 5 * FROM prices_flagged;
+-- Fix 2 check A: Flag values and counts in prices_flagged
+SELECT outlier_flag, COUNT(*) AS rows
+FROM prices_flagged
+GROUP BY outlier_flag;
+-- Result: NULL 1,354,347 (clean), extreme 666, stale 3,222. Matches notes.md
+
+-- Fix 2 check B: Flagged rows by fuel (extreme vs stale)
+SELECT fuel_type,
+	COUNT(*) AS total_rows,
+	SUM(CASE WHEN outlier_flag = 'extreme' THEN 1 ELSE 0 END) AS extreme,
+SUM(CASE WHEN outlier_flag = 'stale_off_market' THEN 1 ELSE 0 END) AS stale,
+	SUM(CASE WHEN outlier_flag IS NOT NULL THEN 1 ELSE 0 END) AS total_flagged,
+	CAST(100.0 * SUM(CASE WHEN outlier_flag IS NOT NULL THEN 1 ELSE 0 END) / COUNT(*) AS DECIMAL(5,2)) AS pct_flagged
+FROM prices_flagged
+GROUP BY fuel_type
+ORDER BY pct_flagged DESC;
+
+-- Result: 3,888 flagged (666 extreme + 3,222 stale; totals match). Stale is the main reason for every fuel (83% overall).
+-- LPG: 1,997 flagged (1.80%): 1,536 stale and 461 extreme (69% of all extreme rows). All other fuels 0.20% or less. E85 none
+
