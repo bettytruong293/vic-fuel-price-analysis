@@ -352,4 +352,44 @@ FROM prices p
 JOIN fuel_types f
     ON p.fuel_type = f.fuel_type
 GROUP BY p.fuel_type
-ORDER BY stations DESC
+ORDER BY stations DESC;
+
+-- Check 9: Duplicate stations (same coordinates listed more than once)
+-- Found during 06: some addresses appeared twice with different spelling (e.g. "Road" vs "RD").
+-- Coordinates used instead of address text, because spelling varies
+
+SELECT latitude, longitude,
+    COUNT(*) AS total,
+    STRING_AGG(address, ' | ') AS addresses
+FROM stations
+GROUP BY latitude, longitude
+HAVING COUNT(*) > 1;
+
+-- Step 2: Are they one station or two?
+WITH duplicates AS (
+SELECT latitude, longitude
+FROM stations
+GROUP BY latitude, longitude
+HAVING COUNT(*) > 1),
+duplicate_stations AS (
+SELECT s.station_id, s.brand_id, d.longitude, d.latitude, s.address
+FROM duplicates d
+JOIN stations s on s.longitude = d.longitude AND s.latitude = d.latitude
+)
+SELECT s.station_id,
+    s.address,
+    b.brand_name,
+    s.longitude,
+    s.latitude,
+    MIN(p.price_date) AS first_price,
+    MAX(p.price_date) AS last_price,
+    COUNT(*) AS price_rows
+FROM duplicate_stations s
+JOIN prices p ON p.station_id = s.station_id
+JOIN brands b ON b.brand_id = s.brand_id
+GROUP BY s.station_id, s.address, b.brand_name, longitude, latitude
+ORDER BY longitude, latitude ;
+
+-- Result: 56 station IDs at 28 locations. Most pairs are a clean switch: old ID ends 7 Sep, new ID starts 8 Sep
+-- (batch re-registration, no overlap). Some BP sites keep 2 IDs all period with different row counts (384/768 = 2/4 fuels
+-- x 192 days), likely split fuels. No double-counted prices; station counts slightly overstated. No fix needed

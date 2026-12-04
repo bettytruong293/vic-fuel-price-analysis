@@ -27,6 +27,7 @@ Status: all checks complete (1 to 8)
 | 6. Orphan stations | 79 station IDs in prices not in stations: 16,277 rows (1.16%). Avg ~206 rows each vs ~800 for normal stations. Dates show they stopped reporting partway through the period | Keep for price trends. They drop out of brand and regional analysis (no brand/address). Likely closed stations, as the stations table only lists current ones |
 | 7. Brand mismatch | 0 stations with a brand_id missing from brands, 0 with NULL brand | No action needed |
 | 8. Fuel type coverage | 8a: 0 fuel types in prices missing from fuel_types. 8b: 11 fuels, row totals match 1,397,559. Main fuels (U91, P98, DSL, P95, PDSL) have 1,000+ stations; LPG 687, E10 457, E85 56. LNG (5 stations), CNG (2) and B20 (1) are too thin: 947 rows (0.07%) | Keep all rows in table. Exclude fuels under 50 stations (LNG, CNG, B20) from trend and brand analysis using WHERE in 03 to 08. LPG and E85 kept, but note their infrequent price changes (4i) |
+| 9. Duplicate stations | 28 locations with 2 station IDs. Most: old ID ends 7 Sep, new ID starts 8 Sep (batch re-registration, no overlap). Some BP sites keep 2 IDs all period, likely split fuels (384/768 rows) | No fix. No double-counted prices; station counts in 05, 06, 08 slightly overstated |
 
 ### Check 4 details: Outlier prices
 - Patterns found (4d):
@@ -93,6 +94,7 @@ Status: all checks complete (1 to 8)
 - LNG, CNG and B20 excluded (too few stations or no prices)
 - Outlier rule uses a statewide median, which may flag some real regional prices
 - LAG compares with the previous available day, not always the calendar day before (gaps from missing days or excluded outliers)
+- 28 sites appear under 2 station IDs (mostly re-registered on 8 Sep; some BP sites split fuels), so station counts are slightly overstated
 
 ## Analysis findings
 - 03: U91 weekly average peaked at 252.0c (week of 23 Mar) and bottomed at 161.0c (week of 22 Jun), a 91.0c (36%) drop in 13 weeks. Diesel followed the same pattern (318.3c week of 6 Apr to 183.3c week of 29 Jun). Both rose again from July
