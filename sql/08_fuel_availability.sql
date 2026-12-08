@@ -178,3 +178,35 @@ ORDER BY p.price_date;
 -- Result: diesel shortage already underway at the start of the data (~40 to 55 stations/day, 17 Mar), eased through April
 -- (~10/day by late Apr), then stayed low. Diesel price peaked ~mid-Apr (~2 weeks after the worst shortage), then fell to early Jul
 
+-- Task 5:  Availability per station, fuel and day, with the "Mostly" flag, saved as a view for Power BI (page 4)
+GO
+CREATE OR ALTER VIEW vw_availability AS
+WITH station_pct AS (
+SELECT station_id,
+	fuel_type,
+	COUNT(*) AS station_days,
+	SUM(CASE WHEN is_available = 0 THEN 1 ELSE 0 END) AS unavailable_row,
+	CAST(100.0 * SUM(CASE WHEN is_available = 0 THEN 1 ELSE 0 END)/ COUNT(*) AS DECIMAL(5,2)) AS pct_unavailable
+FROM prices
+WHERE fuel_type NOT IN ('LNG', 'CNG', 'B20')
+GROUP BY station_id, fuel_type
+)
+SELECT
+	p.station_id,
+	p.fuel_type,
+	p.price_date,
+	p.is_available,
+	CASE WHEN s.pct_unavailable >= 50 THEN 1 ELSE 0 END AS is_mostly
+FROM prices p
+INNER JOIN station_pct s
+ON p.station_id = s.station_id AND p.fuel_type = s.fuel_type
+WHERE p.fuel_type NOT IN ('LNG', 'CNG', 'B20');
+GO
+
+SELECT COUNT(*) FROM vw_availability;                       -- 1,396,612
+SELECT COUNT(*) FROM (
+    SELECT DISTINCT station_id, fuel_type FROM vw_availability WHERE is_mostly = 1
+) x;
+
+-- Result: 1,396,612 rows. 332 of 7,814 station-fuel combinations flagged "Mostly" (29,160 rows, ~89% unavailable).
+-- Real stock-out rate (is_mostly = 0) matches Task 1c
