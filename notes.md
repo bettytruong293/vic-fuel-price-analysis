@@ -129,7 +129,8 @@ Status: all checks complete (1 to 9)
   - Real stock-out rate (excluding those stations): LPG 2.14%, DSL 1.08%, E10 1.04%, U91 0.70%, P95 0.57%. Stock-outs are rare
   - Metro vs regional: regional stations run out 1.1x to 1.9x more often for every main fuel (U91 0.47% vs 0.88%). Regional LPG highest at 2.50%
   - By brand (metro U91, 10+ stations): 0.02% (EG Ampol) to 2.13% (Caltex, 10 stations). No discount vs major pattern. Small counts; may reflect reporting habits as much as supply
-  - Shortage days: all top 10 are diesel (DSL/PDSL) between 17 Mar and 2 Apr. Peak 61 stations out of PDSL (29 Mar). ~4 to 5x normal (~11/day). Shortage was already underway when the data starts and eased through April; diesel price peaked ~2 weeks after the worst days
+  - Shortage days: all top 10 are diesel (DSL/PDSL) between 17 Mar and 2 Apr. Peak 61 stations out of PDSL (29 Mar). Already under way when the data starts; eased through April; diesel price peaked ~2 weeks after the worst days
+  - Diesel shortage by area (Task 6): 17 Mar to 2 Apr vs rest, avg stations out per day: regional 31.8 vs 4.8 (~6.6x), metro 10.8 vs 2.1 (~5x). Regional ~70% of stations out; ~4.9% of regional diesel stations out per day vs ~2.6% metro. Orphan stations under 3 a day, so not the cause
 ## Questions / ideas
 - What caused the late March diesel shortage and price peak, and the -21.6c drop on 2 Apr? Check news/ACCC for Mar to Apr 2026 (context for README, not from data)
 - Do 7-Eleven and United restore weekly from late Aug? (optional: rerun 04 restorations for one brand)

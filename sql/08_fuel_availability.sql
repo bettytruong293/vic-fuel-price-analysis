@@ -210,3 +210,33 @@ SELECT COUNT(*) FROM (
 
 -- Result: 1,396,612 rows. 332 of 7,814 station-fuel combinations flagged "Mostly" (29,160 rows, ~89% unavailable).
 -- Real stock-out rate (is_mostly = 0) matches Task 1c
+
+-- Task 6: Follow-up to task 4. How many diesel stations out of stock were orphan stations?
+-- (Uses vw_avaialbility from task 5)
+WITH out_regional AS 
+(SELECT price_date,
+	SUM(CASE WHEN is_available = 0 THEN 1 ELSE 0 END) AS total_out,
+	SUM(CASE WHEN is_available = 0 AND r.region = 'Metro' THEN 1 ELSE 0 END) AS metro_out,
+	SUM(CASE WHEN is_available = 0 AND r.region = 'Regional' THEN 1 ELSE 0 END) AS regional_out,
+	SUM(CASE WHEN is_available = 0 AND r.station_id IS NULL THEN 1 ELSE 0 END) AS orphan_out
+FROM vw_availability a
+LEFT JOIN vw_station_region r
+ON a.station_id = r.station_id
+WHERE fuel_type = 'DSL' AND  is_mostly = 0
+GROUP BY price_date)
+SELECT
+    CASE WHEN price_date <= '2026-04-02' THEN '1 Shortage (17 Mar to 2 Apr)'
+         ELSE '2 Rest of period' END AS period,
+    COUNT(*) AS days,
+    CAST(AVG(1.0 * metro_out) AS DECIMAL(5,1)) AS avg_metro_out,
+    CAST(AVG(1.0 * regional_out) AS DECIMAL(5,1)) AS avg_regional_out,
+    CAST(AVG(1.0 * orphan_out) AS DECIMAL(5,1)) AS avg_orphan_out
+FROM out_regional
+GROUP BY CASE WHEN price_date <= '2026-04-02' THEN '1 Shortage (17 Mar to 2 Apr)'
+              ELSE '2 Rest of period' END
+ORDER BY period;
+
+-- Result: diesel shortage (17 Mar to 2 Apr, 17 days) vs rest of period (175 days), avg stations out per day:
+--   metro 10.8 vs 2.1 (~5x), regional 31.8 vs 4.8 (~6.6x), orphan 2.9 vs 0.7.
+-- Regional made up ~70% of stations out; ~4.9% of regional diesel stations out per day vs ~2.6% metro.
+-- Orphans (closed stations) don't explain the spike
